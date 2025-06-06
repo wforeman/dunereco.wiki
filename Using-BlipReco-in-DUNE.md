@@ -69,7 +69,7 @@ If you already have a localProducts area with the `dunereco` repository at `v09_
 First add the remote repository:
 ```bash
 cd $MRB_SOURCE/dunereco
-git remote add wforeman git@github.com:wforeman/dunereco.git
+git remote add wmf git@github.com:wforeman/dunereco.git
 git fetch wmf
 ```
 
