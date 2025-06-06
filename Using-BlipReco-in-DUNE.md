@@ -14,7 +14,7 @@ In the DUNE GPVM, first set up an SL7 container by running this command:
 `sh /nashome/w/wforeman/setup/sl7-dune.sh`
 
 Then, copy this setup script below to your own area and edit the top variables to point to your own user area and choose the name of a custom subdirectory:
-`/exp/dune/data/users/wforeman/tutorials/blipreco/dune_blipreco_tutorial.sh`
+`/exp/dune/data/users/wforeman/tutorials/blipreco/dune_blipreco_setup.sh`
 
 ```bash
 # User area in 'app'
