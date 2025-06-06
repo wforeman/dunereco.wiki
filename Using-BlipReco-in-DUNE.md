@@ -165,3 +165,97 @@ I recommend using ‘scp’ to move this file to your local machine before looki
 
 ![image](https://github.com/user-attachments/assets/7907147b-464e-4f57-9aa8-ae18138e60ad)
 
+
+
+# Integrating BlipReco into an existing LArSoft module
+
+Let's say you already have a working LArSoft reconstruction or analysis module, and would like to directly embed the blip reconstruction algorithm into it to get access to blips in the event. 
+
+1. In the subdirectory where your module lives, add the BlipRecoAlg library to your existing list of module libraries in CMakeLists.txt:
+    ```
+    set(  MODULE_LIBRARIES 
+                     ...
+                     ...
+                     dune_BlipRecoAlg
+    )
+    ```
+
+2. Source this header file at the top of your module:
+    ```cpp
+    #include "dunereco/BlipRecoDUNE/Alg/BlipRecoAlg.h"
+    ```
+
+3. Inside the class declaration, create an instance of the algorithm object:
+    ```cpp
+    class MyAnalyzer : public art::EDAnalyzer
+    {
+      public:
+      ...
+
+      private:
+
+      blip::BlipRecoAlg  fBlipAlg;
+      ...
+    ```
+
+4. Initialize the object at the constructor:
+    ```cpp
+    MyAnalyzer::MyAnalyzer(fhicl::ParameterSet const& pset) : 
+      EDAnalyzer(pset)
+      fBlipAlg ( pset.get<fhicl::ParameterSet>("BlipAlg") )
+    {
+      ...
+      ...
+    ```
+
+5. In the fhicl file for your module, source the blip configuration fcl blipreco_configs.fcl and add a ParameterSet called "BlipAlg":
+    ```cpp
+    #include "blipreco_configs.fcl" 
+    physics.analyzers.myanalyzer.BlipAlg: @local::dune_blipalg
+    ```
+
+    This is also the place where you will set custom blip reconstruction settings to suit your specific needs, for example,
+    ```
+    physics.analyzers.myanalyzer.BlipAlg.MaxWiresInCluster: 20 #default is 15
+    ```
+
+6. Now, somewhere inside your main analyze() or produce() function, tell the alg to run blip reconstruction:
+    ```cpp
+    fBlipAlg.RunBlipReco(evt);
+    ```
+
+    This command passes a pointer to the `art::Event` to BlipRecoAlg, which then does everything automatically. The algorithm will create a vector of "blip" objects, which are a special data type `blipobj::Blip`, defined in the file ubreco/BlipReco/Utils/BlipUtils.h. The available information contained within each blip is shown below:
+   ```cpp
+    struct Blip {
+
+    int       ID              = -9;         // Blip ID / index
+    bool      isValid         = false;      // Blip passes basic checks
+    int       Cryostat        = -9;         // Cryostat
+    int       TPC             = -9;         // TPC
+    int       NPlanes         = -9;         // Num. matched planes
+    int       MaxWireSpan     = -9;         // Maximum span of wires on any plane cluster
+    float     Charge          = -9;         // Charge on calorimetry plane
+    float     ChargeCorr      = -9;         // Charge on calorimetry plane (lifetime corrected)
+    float     Energy          = -999;       // Energy (const dE/dx, fcl-configurable)
+    float     EnergyCorr      = -999;       // Energy following SCE + lifetime correction
+    float     DriftTick       = -999;       // Readout time corrected for trigger [ticks]
+    float     Time            = -999;       // Drift time [us]
+    float     ProxTrkDist     = -9;         // Distance to cloest track
+    int       ProxTrkID       = -9;         // ID of closest track
+    bool      inCylinder      = false;      // Is it in a cone/cylinder region?
+    int       TouchTrkID      = -9;         // Track ID that blip touches (ie, delta rays)
+
+    TVector3  Position;                     // 3D position
+    TVector3  PositionSCE;                  // 3D position following SCE spatial correction
+    float     SigmaYZ         = -9.;        // Uncertainty in YZ intersect [cm]
+    float     dX              = -9;         // Equivalent length along drift direction [cm] 
+    float     dYZ             = -9;         // Approximate length scale in YZ space [cm]
+
+    // Plane/cluster-specific information
+    blipobj::HitClust clusters[kNplanes];
+
+    // Truth-matched energy deposition
+    blipobj::TrueBlip truth;
+    ```
+
+    The `clusters` object (of type `blipobj::HitClust`) encodes plane-specific information about each blip, like the number of wires per plane, maximum amplitude of the hits per each plane cluster, etc.  The `truth` object (of type `blipobj::TrueBlip`) encodes information about the MCParticle that contributed the most charge to the blip. More information about these can be found in `BlipRecoDUNE/Utils/DataTypes.h`.
