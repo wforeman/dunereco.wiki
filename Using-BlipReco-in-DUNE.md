@@ -43,7 +43,6 @@ if [ -d "$SOFTDIR" ]; then
   cd $SOFTDIR
   source localProducts*/setup
   mrbsetenv
-  setup $MRB_PROJECT $MRB_PROJECT_VERSION -q $MRB_QUALS
   mrbslp
 
 # otherwise, create a new area
