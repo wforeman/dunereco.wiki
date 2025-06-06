@@ -117,7 +117,7 @@ The blip reconstruction algorithm lives in the `dunereco` repository set up in t
 The analyzer module `BlipAna_module.cc` can be used to process reconstructed data/MC files and create TTree objects encoding information about all the blips found in the event. To run the module, do
 
 ```
-lar -c run_blipana.fcl RECOFILE.root
+lar -c run_blipana_dune10kt_1x2x6.fcl RECOFILE.root
 ```
 
 The resulting TTree includes branches with information about 
