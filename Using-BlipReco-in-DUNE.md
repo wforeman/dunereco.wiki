@@ -163,4 +163,5 @@ root -l plots.root
 
 I recommend using ‘scp’ to move this file to your local machine before looking at plots since using the TBrowser over the GPVMs can be painfully slow. For example, `scp wforeman@dunegpvm01.fnal.gov:/exp/dune/path/to/plots.root .`
 
+![image](https://github.com/user-attachments/assets/7907147b-464e-4f57-9aa8-ae18138e60ad)
 
