@@ -139,7 +139,7 @@ To run the BlipAna module on data files from other experiments, use these specia
 
 # Analysis using ROOT macros
 
-The output ROOT TTree can be processed in a number of ways; here we’ll cover the basics of how to read it with a bare-bones ROOT/C++ macro (more information on macros can be found on the [ROOT website](https://root.cern/manual/root_macros_and_shared_libraries/).
+The output ROOT TTree can be processed in a number of ways; here we’ll cover the basics of how to read it with a bare-bones ROOT/C++ macro (more information on macros can be found on the [ROOT website](https://root.cern/manual/root_macros_and_shared_libraries/)).
 
 An example macro can be found in
 
